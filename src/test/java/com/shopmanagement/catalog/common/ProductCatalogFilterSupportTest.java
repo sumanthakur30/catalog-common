@@ -30,8 +30,41 @@ class ProductCatalogFilterSupportTest {
                 ProductCatalogContext.PATHOLOGY));
     }
 
+    @Test
+    void pharmacyIncludesMedicineWithPackagingProfileOnly() {
+        assertTrue(ProductCatalogFilterSupport.matchesContext(
+                product("PANTOP-D", "Pantop D", null, "Gastro", null, null, null, "STRIP"),
+                ProductCatalogContext.PHARMACY));
+    }
+
+    @Test
+    void pharmacyIncludesMedicalDeviceAsConsumable() {
+        assertTrue(ProductCatalogFilterSupport.matchesContext(
+                product("THERM-01", "Digital Thermometer", "MEDICAL_DEVICE", "Device", null, null, null, null),
+                ProductCatalogContext.PHARMACY));
+    }
+
+    @Test
+    void pharmacyIncludesMedicineLikeNameWithoutExplicitType() {
+        assertTrue(ProductCatalogFilterSupport.matchesContext(
+                product("PANTOP-D", "Pantoprazole 40 mg Tablet 10s", null, "Gastro", null),
+                ProductCatalogContext.PHARMACY));
+    }
+
     private static CatalogProductView product(
             String code, String name, String type, String category, String schedule) {
+        return product(code, name, type, category, schedule, null, null, null);
+    }
+
+    private static CatalogProductView product(
+            String code,
+            String name,
+            String type,
+            String category,
+            String schedule,
+            String genericName,
+            String dosageForm,
+            String packagingType) {
         return new CatalogProductView() {
             @Override
             public String getProductType() {
@@ -56,6 +89,26 @@ class ProductCatalogFilterSupportTest {
             @Override
             public String getMedicineScheduleType() {
                 return schedule;
+            }
+
+            @Override
+            public String getMedicineGenericName() {
+                return genericName;
+            }
+
+            @Override
+            public String getMedicineDosageForm() {
+                return dosageForm;
+            }
+
+            @Override
+            public String getMedicinePackagingType() {
+                return packagingType;
+            }
+
+            @Override
+            public Long getGlobalMedicineId() {
+                return null;
             }
         };
     }
