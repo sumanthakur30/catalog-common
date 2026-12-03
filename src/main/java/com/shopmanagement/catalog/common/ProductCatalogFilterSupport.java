@@ -21,6 +21,9 @@ public final class ProductCatalogFilterSupport {
         if (product == null) {
             return ProductCatalogCategory.SERVICE;
         }
+        if (product.getGlobalMedicineId() != null && product.getGlobalMedicineId() > 0) {
+            return ProductCatalogCategory.MEDICINE;
+        }
         String type = normalize(product.getProductType());
         String category = normalize(product.getCategory());
         String name = normalize(product.getName());
@@ -39,8 +42,14 @@ public final class ProductCatalogFilterSupport {
         if (product.getMedicineScheduleType() != null && !schedule.isBlank() && !isLabLike(type, category, name, code)) {
             return ProductCatalogCategory.MEDICINE;
         }
+        if (hasPharmacyMedicineProfile(product) && !isLabLike(type, category, name, code)) {
+            return ProductCatalogCategory.MEDICINE;
+        }
         if (MEDICINE_TYPE_TOKENS.contains(type)) {
             return ProductCatalogCategory.MEDICINE;
+        }
+        if ("MEDICAL_DEVICE".equals(type) || "MEDICAL_SUPPLY".equals(type)) {
+            return ProductCatalogCategory.CONSUMABLE;
         }
         if ("LAB_PACKAGE".equals(type) || containsAny(category, "PACKAGE") || containsAny(name, "PACKAGE")) {
             return ProductCatalogCategory.LAB_PACKAGE;
@@ -54,7 +63,20 @@ public final class ProductCatalogFilterSupport {
         if ("SERVICE".equals(type)) {
             return ProductCatalogCategory.SERVICE;
         }
+        if (looksLikeDispensableMedicineName(product.getName())) {
+            return ProductCatalogCategory.MEDICINE;
+        }
         return ProductCatalogCategory.SERVICE;
+    }
+
+    private static boolean looksLikeDispensableMedicineName(String name) {
+        if (name == null || name.isBlank()) {
+            return false;
+        }
+        String lower = name.toLowerCase(Locale.ROOT);
+        return lower.matches(".*\\b(tablet|tablets|capsule|capsules|syrup|suspension|injection|inj|drops|ointment|cream|gel|inhaler|sachet|solution)s?\\b.*")
+                || lower.matches(".*\\b\\d+(?:\\.\\d+)?\\s*mg\\b.*")
+                || lower.matches(".*\\b\\d+(?:\\.\\d+)?\\s*ml\\b.*");
     }
 
     public static boolean matchesContext(CatalogProductView product, ProductCatalogContext context) {
@@ -82,6 +104,20 @@ public final class ProductCatalogFilterSupport {
                 || code.endsWith("-TEST")
                 || code.contains("-LAB-")
                 || code.startsWith("TPLAB-");
+    }
+
+    private static boolean hasPharmacyMedicineProfile(CatalogProductView product) {
+        if (product == null) {
+            return false;
+        }
+        return isNonBlank(product.getMedicineScheduleType())
+                || isNonBlank(product.getMedicineGenericName())
+                || isNonBlank(product.getMedicineDosageForm())
+                || isNonBlank(product.getMedicinePackagingType());
+    }
+
+    private static boolean isNonBlank(String value) {
+        return value != null && !value.isBlank();
     }
 
     private static boolean containsAny(String value, String... tokens) {

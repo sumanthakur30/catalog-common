@@ -15,4 +15,21 @@ public interface CatalogProductView {
 
     /** Medicine schedule type (H, H1, X, OTC, etc.) when available. */
     String getMedicineScheduleType();
+
+    /** Linked platform master row — always billable as medicine in pharmacy context. */
+    default Long getGlobalMedicineId() {
+        return null;
+    }
+
+    default String getMedicineGenericName() {
+        return null;
+    }
+
+    default String getMedicineDosageForm() {
+        return null;
+    }
+
+    default String getMedicinePackagingType() {
+        return null;
+    }
 }
